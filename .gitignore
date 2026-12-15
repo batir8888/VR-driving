@@ -6,7 +6,7 @@ obj/
 # временные каталоги
 tmp/
 .vs/
-# Unity (если проект Unity будет добавлен): временные каталоги, .meta сохраняются
+# Unity. Временные каталоги исключены, .meta сохраняются
 [Ll]ibrary/
 [Tt]emp/
 [Bb]uild/
@@ -16,7 +16,15 @@ UserSettings/
 # сгенерированные Unity файлы решения и проектов
 unity-client/*.csproj
 unity-client/*.sln
-unity-client/Library/
-unity-client/Logs/
-unity-client/UserSettings/
-unity-client/obj/
+unity-client/*.slnx
+unity-client/MemoryCaptures/
+unity-client/Recordings/
+.idea/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+*.jar
+*.log
+*.user
+!samples/scene/practice.sqlite

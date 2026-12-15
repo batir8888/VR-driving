@@ -22,13 +22,18 @@ final class ScoringSession {
 
     Map<String, Object> score(Completeness.Report report) {
         List<Map<String, Object>> violations = new ArrayList<>();
+        boolean crossed = false;
         for (int no = 1; no < report.slot.length; no++) {
             Map<String, Object> event = report.slot[no];
             if (event != null) {
+                if ("STOP_LINE_CROSSED".equals(event.get("type"))) crossed = true;
                 apply(event, violations);
             }
         }
-        apply(Json.obj("type", "END", "t_ms", facts.attempt.get("duration_ms")), violations);
+        boolean terminal = report.maxEventNo > 0 && "POSITION_SAMPLE".equals(report.slot[report.maxEventNo].get("type"))
+            && report.slot[report.maxEventNo].get("t_ms").equals(facts.attempt.get("duration_ms"));
+        // Без конечного положения нельзя приписывать водителю выезд за рамку или неверную ориентацию.
+        if (terminal) apply(Json.obj("type", "END", "t_ms", facts.attempt.get("duration_ms")), violations);
         // блок 6: violation_no по порядку добавления
         for (int i = 0; i < violations.size(); i++) {
             Map<String, Object> v = violations.get(i);
@@ -38,9 +43,17 @@ final class ScoringSession {
         }
 
         // блоки 7–9: статус
-        String status = violations.isEmpty() ? "ACHIEVED" : "NOT_ACHIEVED";
-        // блоки 10–12: окончательность
-        String finality = report.complete ? "FINAL" : "PRELIMINARY";
+        // Непрерывная нумерация не гарантирует наличия последнего кадра или факта проезда.
+        String note = null;
+        if (!report.complete) note = report.missingBatches.isEmpty()
+            ? "Нарушена последовательность событий." : "Получены не все группы событий.";
+        else if (!terminal)
+            note = "Нет записи положения в момент завершения.";
+        else if ("SIGNALIZED_INTERSECTION".equals(facts.kind) && !crossed && facts.lastPosition != null
+                && Geometry.contains(facts.targetZone, Json.num(facts.lastPosition.get("x")), Json.num(facts.lastPosition.get("z"))))
+            note = "Не зафиксировано пересечение стоп-линии.";
+        String status = violations.isEmpty() && note == null ? "ACHIEVED" : "NOT_ACHIEVED";
+        String finality = note == null ? "FINAL" : "PRELIMINARY";
         List<Object> missing = new ArrayList<>();
         if (!report.complete) {
             missing.addAll(report.missingBatches);
@@ -50,6 +63,7 @@ final class ScoringSession {
             "status", status,
             "finality", finality,
             "missing_batches", missing,
+            "integrity_note", note,
             "violations", new ArrayList<Object>(violations));
     }
 

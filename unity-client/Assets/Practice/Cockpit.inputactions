@@ -1,0 +1,355 @@
+{
+  "name": "Cockpit",
+  "maps": [
+    {
+      "name": "Driving",
+      "id": "6aa89a0f-51cd-4b8a-9010-000000000001",
+      "actions": [
+        {
+          "name": "Throttle",
+          "type": "Value",
+          "id": "6aa89a0f-51cd-4b8a-9010-000000000002",
+          "expectedControlType": "Axis",
+          "processors": "",
+          "interactions": "",
+          "initialStateCheck": true
+        },
+        {
+          "name": "Brake",
+          "type": "Value",
+          "id": "6aa89a0f-51cd-4b8a-9010-000000000003",
+          "expectedControlType": "Axis",
+          "processors": "",
+          "interactions": "",
+          "initialStateCheck": true
+        },
+        {
+          "name": "Clutch",
+          "type": "Value",
+          "id": "6aa89a0f-51cd-4b8a-9010-000000000004",
+          "expectedControlType": "Axis",
+          "processors": "",
+          "interactions": "",
+          "initialStateCheck": true
+        },
+        {
+          "name": "Direction",
+          "type": "Button",
+          "id": "6aa89a0f-51cd-4b8a-9010-000000000005",
+          "expectedControlType": "Button",
+          "processors": "",
+          "interactions": "",
+          "initialStateCheck": false
+        },
+        {
+          "name": "Restart",
+          "type": "Button",
+          "id": "6aa89a0f-51cd-4b8a-9010-000000000006",
+          "expectedControlType": "Button",
+          "processors": "",
+          "interactions": "",
+          "initialStateCheck": false
+        },
+        {
+          "name": "Help",
+          "type": "Button",
+          "id": "6aa89a0f-51cd-4b8a-9010-000000000007",
+          "expectedControlType": "Button",
+          "processors": "",
+          "interactions": "",
+          "initialStateCheck": false
+        },
+        {
+          "name": "CenterSeat",
+          "type": "Button",
+          "id": "6aa89a0f-51cd-4b8a-9010-000000000008",
+          "expectedControlType": "Button",
+          "processors": "",
+          "interactions": "",
+          "initialStateCheck": false
+        },
+        {
+          "name": "LeftTracked",
+          "type": "Value",
+          "id": "6aa89a0f-51cd-4b8a-9010-000000000009",
+          "expectedControlType": "Button",
+          "processors": "",
+          "interactions": "",
+          "initialStateCheck": true
+        },
+        {
+          "name": "RightTracked",
+          "type": "Value",
+          "id": "6aa89a0f-51cd-4b8a-9010-00000000000a",
+          "expectedControlType": "Button",
+          "processors": "",
+          "interactions": "",
+          "initialStateCheck": true
+        },
+        {
+          "name": "Exercises",
+          "type": "Button",
+          "id": "e740ae25-f0bc-4e52-a71e-8cceb6c3ee7b",
+          "expectedControlType": "Button",
+          "processors": "",
+          "interactions": "",
+          "initialStateCheck": false
+        },
+        {
+          "name": "Browse",
+          "type": "Value",
+          "id": "a79d514a-57bd-4db3-834e-aa17ff86945b",
+          "expectedControlType": "Axis",
+          "processors": "",
+          "interactions": "",
+          "initialStateCheck": true
+        }
+      ],
+      "bindings": [
+        {
+          "name": "",
+          "id": "6aa89a0f-51cd-4b8a-9010-00000000000b",
+          "path": "<OculusTouchController>{RightHand}/trigger",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "Throttle",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "6aa89a0f-51cd-4b8a-9010-00000000000c",
+          "path": "<ValveIndexController>{RightHand}/trigger",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "Throttle",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "6aa89a0f-51cd-4b8a-9010-00000000000d",
+          "path": "<OculusTouchController>{LeftHand}/trigger",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "Brake",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "6aa89a0f-51cd-4b8a-9010-00000000000e",
+          "path": "<ValveIndexController>{LeftHand}/trigger",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "Brake",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "6aa89a0f-51cd-4b8a-9010-00000000000f",
+          "path": "<OculusTouchController>{LeftHand}/thumbstick/down",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "Clutch",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "6aa89a0f-51cd-4b8a-9010-000000000010",
+          "path": "<ValveIndexController>{LeftHand}/thumbstick/down",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "Clutch",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "6aa89a0f-51cd-4b8a-9010-000000000011",
+          "path": "<OculusTouchController>{RightHand}/primaryButton",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "Direction",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "6aa89a0f-51cd-4b8a-9010-000000000012",
+          "path": "<ValveIndexController>{RightHand}/primaryButton",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "Direction",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "6aa89a0f-51cd-4b8a-9010-000000000013",
+          "path": "<OculusTouchController>{RightHand}/secondaryButton",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "Restart",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "6aa89a0f-51cd-4b8a-9010-000000000014",
+          "path": "<ValveIndexController>{RightHand}/secondaryButton",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "Restart",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "6aa89a0f-51cd-4b8a-9010-000000000015",
+          "path": "<OculusTouchController>{LeftHand}/primaryButton",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "Help",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "6aa89a0f-51cd-4b8a-9010-000000000016",
+          "path": "<ValveIndexController>{LeftHand}/primaryButton",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "Help",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "6aa89a0f-51cd-4b8a-9010-000000000017",
+          "path": "<OculusTouchController>{LeftHand}/secondaryButton",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "CenterSeat",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "6aa89a0f-51cd-4b8a-9010-000000000018",
+          "path": "<ValveIndexController>{LeftHand}/secondaryButton",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "CenterSeat",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "6aa89a0f-51cd-4b8a-9010-000000000019",
+          "path": "<OculusTouchController>{LeftHand}/isTracked",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "LeftTracked",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "6aa89a0f-51cd-4b8a-9010-00000000001a",
+          "path": "<ValveIndexController>{LeftHand}/isTracked",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "LeftTracked",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "6aa89a0f-51cd-4b8a-9010-00000000001b",
+          "path": "<OculusTouchController>{RightHand}/isTracked",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "RightTracked",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "6aa89a0f-51cd-4b8a-9010-00000000001c",
+          "path": "<ValveIndexController>{RightHand}/isTracked",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "RightTracked",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "0165f142-e83c-4ab0-8608-ff705e363a96",
+          "path": "<OculusTouchController>{RightHand}/thumbstickClicked",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "Exercises",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "097f4fc4-d8a1-43a4-85b2-163e4703aff7",
+          "path": "<ValveIndexController>{RightHand}/thumbstickClicked",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "Exercises",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "ba5b7734-477e-4ff5-acb7-47becf5a8728",
+          "path": "<OculusTouchController>{RightHand}/thumbstick/y",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "Browse",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "c3c517c4-8497-478d-9c6b-69d2b5a0a4d0",
+          "path": "<ValveIndexController>{RightHand}/thumbstick/y",
+          "interactions": "",
+          "processors": "",
+          "groups": "",
+          "action": "Browse",
+          "isComposite": false,
+          "isPartOfComposite": false
+        }
+      ]
+    }
+  ],
+  "controlSchemes": []
+}

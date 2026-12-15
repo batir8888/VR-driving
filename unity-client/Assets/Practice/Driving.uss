@@ -1,0 +1,68 @@
+.overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    justify-content: center;
+    align-items: flex-start;
+    padding-left: 4%;
+    color: rgb(243, 247, 245);
+    background-color: rgba(3, 10, 14, 0.18);
+}
+.panel {
+    background-color: rgba(16, 31, 35, 0.967);
+    border-radius: 12px;
+    border-top-width: 4px;
+    border-top-color: rgb(246, 194, 89);
+    width: 500px;
+    padding: 22px 26px 20px;
+}
+.panel Label { margin: 0; padding: 0; white-space: normal; }
+.panel .eyebrow {
+    color: rgb(243, 199, 110);
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    -unity-font-style: bold;
+}
+.panel .heading { font-size: 30px; -unity-font-style: bold; margin-top: 5px; }
+.panel .course { font-size: 19px; color: rgb(236, 241, 238); margin-top: 6px; }
+.panel Button {
+    margin: 0;
+    border-width: 0;
+    border-radius: 5px;
+    background-image: none;
+    color: rgb(245, 248, 246);
+    font-size: 16px;
+    background-color: rgb(41, 60, 65);
+}
+.options { margin-top: 12px; }
+.panel .option {
+    height: 45px;
+    padding: 0 12px;
+    -unity-text-align: middle-left;
+    border-left-width: 4px;
+    border-color: rgb(41, 60, 65);
+    margin-top: 5px;
+    font-size: 17px;
+}
+.panel .option:hover, .panel .alternate:hover { background-color: rgb(65, 87, 90); }
+.panel .option.selected {
+    -unity-font-style: bold;
+    border-color: rgb(65, 82, 79);
+    border-left-color: rgb(244, 191, 86);
+    background-color: rgb(65, 82, 79);
+}
+.panel .caption { margin-top: 17px; color: rgb(169, 210, 206); font-size: 15px; }
+.panel .description { margin-top: 10px; font-size: 18px; min-height: 66px; }
+.actions { margin-top: 17px; flex-direction: row; }
+.panel .accept, .panel .alternate { height: 42px; padding: 0 14px; -unity-font-style: bold; }
+.panel .accept { color: rgb(22, 38, 42); background-color: rgb(245, 191, 88); flex-grow: 1; }
+.panel .accept:hover { background-color: rgb(255, 215, 132); }
+.panel .alternate { margin-left: 9px; flex-grow: 1; }
+.panel .navigation { margin-top: 15px; font-size: 14px; color: rgb(200, 214, 212); }
+.hud { flex-grow: 1; justify-content: space-between; padding: 18px 20px 14px; }
+.top { flex-direction: row; align-items: flex-start; justify-content: space-between; }
+.card { background-color: rgba(16, 31, 35, 0.92); color: rgb(245, 244, 233); border-radius: 6px; }
+.brief { border-left-width: 4px; border-left-color: rgb(239, 185, 68); padding: 7px 13px 9px; max-width: 65%; }
+.title { color: rgb(255, 250, 231); font-size: 18px; -unity-font-style: bold; }
+.sub { color: rgb(213, 227, 223); font-size: 15px; margin-top: 2px; white-space: normal; }
+.speed { font-size: 21px; -unity-font-style: bold; padding: 10px 15px; }
+.help { align-self: flex-start; padding: 7px 11px; font-size: 13px; white-space: normal; color: rgb(232, 233, 221); }

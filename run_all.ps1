@@ -1,105 +1,100 @@
-# Сборка и все проверки: серверные и клиентские алгоритмы, затем сквозная демонстрация клиент -> HTTP -> сервер.
-# Запуск из каталога code:  powershell -ExecutionPolicy Bypass -File .\run_all.ps1
-# Результаты (журналы) сохраняются в out\logs, хранилище демонстрации — в out\store.
+﻿param([switch]$SkipUnity, [string]$UnityEditor)
+# Запуск всегда получает новый каталог. Сервер не открывает историю занятий Unity.
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
+$OutputEncoding = [Console]::OutputEncoding
+$env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
+$env:DOTNET_NOLOGO = '1'
+Set-Location -LiteralPath $PSScriptRoot
+. (Join-Path $PSScriptRoot 'prepare-java.ps1')
+$jdk = Get-PracticeJdk
+$driver = Get-PracticeDriver
+$run = 'out\test-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff')
+$logs = Join-Path $run 'logs'
+$classes = Join-Path $run 'server'
+$store = Join-Path $run 'store'
+$trajectories = Join-Path $run 'trajectories'
+$null = New-Item -ItemType Directory -Path $logs,$classes,$trajectories
+$java = Join-Path $jdk 'java.exe'
+$cp = "$classes;$driver"
+$opts = @('--enable-native-access=ALL-UNNAMED','-Dfile.encoding=UTF-8','-Dstdout.encoding=UTF-8','-Dstderr.encoding=UTF-8','-cp',$cp)
 
-$ErrorActionPreference = 'Continue'
-[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-$OutputEncoding = [System.Text.Encoding]::UTF8
-Set-Location -Path $PSScriptRoot
-
-$logs = Join-Path $PSScriptRoot 'out\logs'
-New-Item -ItemType Directory -Force -Path $logs | Out-Null
-$port = 8090
-$server = "http://127.0.0.1:$port"
-
-function Step($title) { Write-Host ""; Write-Host "##### $title" }
-
-$allLog = Join-Path $logs '_all.txt'
-if (Test-Path $allLog) { Remove-Item $allLog }
-
-function Run-Logged($log, [scriptblock]$cmd) {
-    $lines = @(& $cmd 2>&1 | ForEach-Object { "$_" })
-    $code = $LASTEXITCODE
-    # журнал шага и общий журнал — в UTF-8 (Tee-Object в PowerShell 5.1 пишет UTF-16)
-    $lines | Out-File -FilePath (Join-Path $logs $log) -Encoding utf8
-    ('##### ' + $log) | Out-File -FilePath $allLog -Encoding utf8 -Append
-    $lines | Out-File -FilePath $allLog -Encoding utf8 -Append
-    $lines | Out-Host
-    if ($code -ne 0) { throw "Шаг завершился с кодом $code (см. out\logs\$log)" }
+function Invoke-PracticeCheck([string]$Name,[scriptblock]$Command) {
+    Write-Host "`n=== $Name ==="
+    $ErrorActionPreference = 'Continue'
+    $output = @(& $Command 2>&1 | ForEach-Object { "$_" })
+    $exitCode = $LASTEXITCODE
+    $path = Join-Path $logs "$Name.txt"
+    $output | Out-File -FilePath $path -Encoding utf8
+    $output | Select-Object -Last 2 | ForEach-Object { Write-Host $_ }
+    if ($exitCode -ne 0 -or ($output -match '^\[FAIL\]')) { throw "Ошибка проверки $Name. Подробности в $path" }
 }
 
-function Start-Server {
-    $p = Start-Process -FilePath 'java' -ArgumentList @('-Dstdout.encoding=UTF-8', '-cp', 'out/server', 'sim.HttpApi',
-        '--port', "$port", '--data', 'data', '--store', 'out/store') -PassThru -WindowStyle Hidden `
-        -RedirectStandardOutput (Join-Path $logs 'server-stdout.txt') -RedirectStandardError (Join-Path $logs 'server-stderr.txt')
-    for ($i = 0; $i -lt 50; $i++) {
-        try { Invoke-WebRequest -UseBasicParsing -Uri "$server/attempts" -TimeoutSec 1 | Out-Null; return $p } catch { Start-Sleep -Milliseconds 200 }
-    }
-    throw 'Сервер не запустился'
+function Start-PracticeServer {
+    $info = New-Object System.Diagnostics.ProcessStartInfo
+    $info.FileName = $java
+    $info.Arguments = "--enable-native-access=ALL-UNNAMED -Dfile.encoding=UTF-8 -cp ""$cp"" sim.PracticeHost data ""$store"""
+    $info.WorkingDirectory = $PSScriptRoot
+    $info.CreateNoWindow = $true
+    $info.UseShellExecute = $false
+    $info.RedirectStandardInput = $true
+    $info.RedirectStandardOutput = $true
+    $process = [Diagnostics.Process]::Start($info)
+    try {
+        $read = $process.StandardOutput.ReadLineAsync()
+        if (-not $read.Wait(30000) -or $read.Result -notmatch '^\d+$') { throw 'Сервер не открыл порт' }
+        $script:server = 'http://127.0.0.1:' + $read.Result
+        return $process
+    } catch { Stop-PracticeServer $process; throw }
+}
+function Stop-PracticeServer($Process) {
+    $Process.StandardInput.Close()
+    if (-not $Process.WaitForExit(5000)) { $Process.Kill(); $Process.WaitForExit() }
+    $Process.Dispose()
 }
 
-Step '1. Сборка серверной части (javac)'
-New-Item -ItemType Directory -Force -Path 'out\server' | Out-Null
-$sources = Get-ChildItem -Recurse -Filter *.java -Path 'server-java\src' | ForEach-Object { $_.FullName }
-Run-Logged 'build-java.txt' { javac -encoding UTF-8 -Xlint:-unchecked -d out/server @sources }
+Write-Host "Каталог проверки $run"
+$sources = (Get-ChildItem 'server-java\src' -Recurse -Filter *.java).FullName
+Invoke-PracticeCheck 'build-java' { & (Join-Path $jdk 'javac.exe') --release 17 -encoding UTF-8 -Xlint:all -Werror -d $classes $sources }
+Copy-Item -LiteralPath 'server-java\sql\schema.sql' -Destination $classes
+Invoke-PracticeCheck 'server-checks' { & $java @opts "-Dpractice.checks=$run\checks" checks.ServerChecks }
+Invoke-PracticeCheck 'database-checks' { & $java @opts checks.DatabaseChecks "$run\integration" }
+$demo = 'client-csharp\Simulator.Client.Demo'
+$checks = 'client-csharp\Simulator.Client.Checks'
+Invoke-PracticeCheck 'build-csharp' { dotnet build $demo -nologo -v q }
+Invoke-PracticeCheck 'build-csharp-checks' { dotnet build $checks -nologo -v q }
+Invoke-PracticeCheck 'client-checks' { dotnet run --no-build --project $checks -- data }
+Invoke-PracticeCheck 'generate' { dotnet run --no-build --project $demo -- generate data $trajectories }
+if (@(Get-ChildItem $trajectories -Filter '*.json').Count -ne 15) { throw 'Ожидалось 15 траекторий' }
 
-Step '2. Серверные проверки A1, A4, A5, A6, A7 (без VR и сети)'
-Run-Logged 'server-checks.txt' { java '-Dstdout.encoding=UTF-8' -cp out/server checks.ServerChecks }
-
-Step '3. Сборка клиентской части (dotnet)'
-Run-Logged 'build-csharp.txt' { dotnet build client-csharp/Simulator.Client.Demo/Simulator.Client.Demo.csproj -nologo -v q }
-Run-Logged 'build-csharp-checks.txt' { dotnet build client-csharp/Simulator.Client.Checks/Simulator.Client.Checks.csproj -nologo -v q }
-
-Step '4. Клиентские проверки A1 (клиент), A2, A3 (без Unity и сети)'
-Run-Logged 'client-checks.txt' { dotnet run --no-build --project client-csharp/Simulator.Client.Checks -- data }
-
-Step '5. Входные данные клиента: запись траекторий'
-Run-Logged 'generate.txt' { dotnet run --no-build --project client-csharp/Simulator.Client.Demo -- generate data samples/trajectories }
-
-Step '6. Сквозная демонстрация: клиент (A1-A3) -> HTTP -> сервер (A4-A6)'
-if (Test-Path 'out\store') { Remove-Item -Recurse -Force 'out\store' }
-$srv = Start-Server
+$hostProcess = Start-PracticeServer
 try {
-    Write-Host '--- 6a. Нормальный канал ---'
-    Run-Logged 'replay-normal.txt' { dotnet run --no-build --project client-csharp/Simulator.Client.Demo -- replay samples/trajectories $server }
-    Write-Host '--- 6b. Канал с обрывами, ответом 503 и потерянным подтверждением ---'
-    Run-Logged 'replay-flaky.txt' { dotnet run --no-build --project client-csharp/Simulator.Client.Demo -- replay samples/trajectories $server flaky }
-    Write-Host '--- 6c. Сравнение попыток (A7): попытка a-0015 с предыдущей попыткой обучающегося по тому же упражнению ---'
-    Run-Logged 'compare.txt' { dotnet run --no-build --project client-csharp/Simulator.Client.Demo -- compare $server a-0015 }
-} finally {
-    Stop-Process -Id $srv.Id -Force
-}
+    Invoke-PracticeCheck 'replay-normal' { dotnet run --no-build --project $demo -- replay $trajectories $server }
+    Invoke-PracticeCheck 'replay-flaky' { dotnet run --no-build --project $demo -- replay $trajectories $server flaky }
+    Invoke-PracticeCheck 'compare' { dotnet run --no-build --project $demo -- compare $server a-0015 }
+    $first = (Invoke-WebRequest -UseBasicParsing -Uri "$server/attempts/a-0001/result").Content
+} finally { Stop-PracticeServer $hostProcess }
 
-Step '7. Перезапуск сервера: история должна открываться'
-$srv = Start-Server
+$hostProcess = Start-PracticeServer
 try {
-    Run-Logged 'history-after-restart.txt' { dotnet run --no-build --project client-csharp/Simulator.Client.Demo -- history $server }
-    $res = Invoke-WebRequest -UseBasicParsing -Uri "$server/attempts/a-0001/result"
-    Write-Host ("Результат a-0001 после перезапуска: HTTP " + $res.StatusCode)
-} finally {
-    Stop-Process -Id $srv.Id -Force
-}
-
-Step '8. Компиляция клиентских скриптов в Unity (если редактор установлен)'
-# версия редактора берётся из проекта: другая версия может изменить манифест пакетов
-$verLine = Get-Content (Join-Path $PSScriptRoot 'unity-client\ProjectSettings\ProjectVersion.txt') | Select-Object -First 1
-$ver = ($verLine -split ':')[1].Trim()
-$unity = Join-Path 'C:\Program Files\Unity\Hub\Editor' "$ver\Editor\Unity.exe"
-if (-not (Test-Path $unity)) { $unity = $null }
-if ($unity) {
-    $ulog = Join-Path $logs 'unity-compile.txt'
-    $proj = Join-Path $PSScriptRoot 'unity-client'
-    # принудительная перекомпиляция: удаляем собранные сборки
-    Remove-Item -Recurse -Force (Join-Path $proj 'Library\ScriptAssemblies'), (Join-Path $proj 'Library\Bee') -ErrorAction SilentlyContinue
-    & $unity -batchmode -nographics -quit -projectPath $proj -logFile $ulog | Out-Null
-    $code = $LASTEXITCODE
-    $errors = Select-String -Path $ulog -Pattern 'error CS' -SimpleMatch -ErrorAction SilentlyContinue
-    $dll = Join-Path $proj 'Library\ScriptAssemblies\Assembly-CSharp.dll'
-    if ($code -ne 0 -or $errors -or -not (Test-Path $dll)) { throw "Ошибки компиляции в Unity (см. $ulog)" }
-    Write-Host "Unity ($unity): скрипты скомпилированы без ошибок"
-} else {
-    Write-Host 'Редактор Unity не найден: шаг пропущен'
-}
-
-Write-Host ""
-Write-Host "ВСЕ ШАГИ ВЫПОЛНЕНЫ. Журналы: out\logs"
+    Invoke-PracticeCheck 'history-after-restart' { dotnet run --no-build --project $demo -- history $server }
+    $history = Invoke-RestMethod -Uri "$server/attempts"
+    $again = (Invoke-WebRequest -UseBasicParsing -Uri "$server/attempts/a-0001/result").Content
+    if ($history.Count -ne 30 -or $first -cne $again) { throw 'Не совпадает история после перезапуска' }
+    '[OK] После перезапуска доступны 30 попыток. Первый результат совпадает полностью.' | Tee-Object -Variable restart
+    $restart | Out-File (Join-Path $logs 'restart.txt') -Encoding utf8
+} finally { Stop-PracticeServer $hostProcess }
+Invoke-PracticeCheck 'sql-audit' { & $java @opts checks.DemoAudit "$store\practice.sqlite" }
+if (!$SkipUnity) {
+    $version = ((Get-Content 'unity-client\ProjectSettings\ProjectVersion.txt' -First 1) -split ':')[1].Trim()
+    if (!$UnityEditor) { $UnityEditor = "C:\Program Files\Unity\Hub\Editor\$version\Editor\Unity.exe" }
+    if (!(Test-Path -LiteralPath $UnityEditor)) { throw "Укажите путь -UnityEditor или используйте -SkipUnity для проверки без редактора." }
+    $unityLog = Join-Path $PSScriptRoot "$logs\unity-compile.txt"
+    $project = Join-Path $PSScriptRoot 'unity-client'
+    if (Test-PracticeEditor $project) { throw 'Закройте проект в Unity или используйте -SkipUnity.' }
+    & $UnityEditor -batchmode -nographics -quit -projectPath $project -logFile $unityLog | Out-Null
+    if ($LASTEXITCODE -ne 0 -or !(Test-Path "$project\Library\ScriptAssemblies\Assembly-CSharp.dll") -or
+        (Select-String -LiteralPath $unityLog -SimpleMatch 'error CS')) { throw "Ошибка компиляции Unity. См. $unityLog" }
+    Write-Host '[OK] Unity скомпилировала клиент'
+} else { Write-Host 'Компиляция в Unity пропущена по параметру -SkipUnity.' }
+Write-Host "Проверки завершены. Журналы в $logs, база $store\practice.sqlite."

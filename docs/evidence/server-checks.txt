@@ -1,0 +1,154 @@
+--- A1. Подготовка попытки (сервер, блоки 1–6) ---
+[OK]   A1 версии не заданы: создана попытка с версиями 1/1
+[OK]   A1 клиенту переданы условия сценария (start_pose, task_text)
+[OK]   A1 версии не заданы: берутся наибольшие (сценарий 2, правила 2)
+[OK]   A1 версии заданы явно: берутся указанные (1/1)
+[OK]   A1 неизвестное упражнение: отказ 404
+[OK]   A1 неизвестный обучающийся: отказ 404
+[OK]   A1 неполный сценарий (нет target_zone): отказ 422
+[OK]   A1 несуществующая версия сценария: отказ 422
+[OK]   A1 при отказах попытки не создаются
+--- A5. Проверка полноты журнала ---
+[OK]   A5 полный журнал: complete, пропусков нет
+[OK]   A5 пропущена группа 2: не complete, missing_batches = [2]
+[OK]   A5 события после пропуска остаются в slot по номеру (5, 6), ячейки 3–4 пусты
+[OK]   A5 группа 1 объявила 3 события, пришло 2: missing_batches = [1]
+[OK]   A5 пропуск в нумерации (1, 2, 4): не complete при пустом missing_batches
+[OK]   A5 повтор номера события: не complete
+[OK]   A5 группа 4 вне объявленного диапазона 1..1: не complete
+[OK]   A5 попытка не завершена: оценка невозможна
+--- A6 (с A6.1). Оценка по правилам: по каждому правилу каталога правильный случай и ошибка ---
+[OK]   A6 stop-zone/stop_ok: ошибки [], статус ACHIEVED, FINAL
+[OK]   A6 stop-zone/stop_ok: у каждой ошибки есть тип, время и причина
+[OK]   A6 stop-zone/stop_ok: обратный порядок поступления групп даёт тот же result.json
+[OK]   A6 stop-zone/stopped_outside_zone: ошибки [TARGET_ZONE_MISSED], статус NOT_ACHIEVED, FINAL
+[OK]   A6 stop-zone/stopped_outside_zone: у каждой ошибки есть тип, время и причина
+[OK]   A6 stop-zone/stopped_outside_zone: обратный порядок поступления групп даёт тот же result.json
+[OK]   A6 stop-zone/partly_outside_zone: ошибки [TARGET_ZONE_MISSED], статус NOT_ACHIEVED, FINAL
+[OK]   A6 stop-zone/partly_outside_zone: у каждой ошибки есть тип, время и причина
+[OK]   A6 stop-zone/partly_outside_zone: обратный порядок поступления групп даёт тот же result.json
+[OK]   A6 stop-zone/not_stopped_in_zone: ошибки [NOT_STOPPED], статус NOT_ACHIEVED, FINAL
+[OK]   A6 stop-zone/not_stopped_in_zone: у каждой ошибки есть тип, время и причина
+[OK]   A6 stop-zone/not_stopped_in_zone: обратный порядок поступления групп даёт тот же result.json
+[OK]   A6 stop-zone/speed_at_stop_threshold: ошибки [], статус ACHIEVED, FINAL
+[OK]   A6 stop-zone/speed_at_stop_threshold: у каждой ошибки есть тип, время и причина
+[OK]   A6 stop-zone/speed_at_stop_threshold: обратный порядок поступления групп даёт тот же result.json
+[OK]   A6 stop-zone/one_long_contact: ошибки [COLLISION], статус NOT_ACHIEVED, FINAL
+[OK]   A6 stop-zone/one_long_contact: у каждой ошибки есть тип, время и причина
+[OK]   A6 stop-zone/one_long_contact: обратный порядок поступления групп даёт тот же result.json
+[OK]   A6 stop-zone/two_contacts: ошибки [COLLISION,COLLISION], статус NOT_ACHIEVED, FINAL
+[OK]   A6 stop-zone/two_contacts: у каждой ошибки есть тип, время и причина
+[OK]   A6 stop-zone/two_contacts: обратный порядок поступления групп даёт тот же result.json
+[OK]   A6 stop-zone/left_area_and_returned: ошибки [LEFT_AREA], статус NOT_ACHIEVED, FINAL
+[OK]   A6 stop-zone/left_area_and_returned: у каждой ошибки есть тип, время и причина
+[OK]   A6 stop-zone/left_area_and_returned: обратный порядок поступления групп даёт тот же result.json
+[OK]   A6 stop-zone/aborted_while_moving: ошибки [NOT_STOPPED,TARGET_ZONE_MISSED,ATTEMPT_ABORTED], статус NOT_ACHIEVED, FINAL
+[OK]   A6 stop-zone/aborted_while_moving: у каждой ошибки есть тип, время и причина
+[OK]   A6 stop-zone/aborted_while_moving: обратный порядок поступления групп даёт тот же result.json
+[OK]   A6 stop-zone/no_position_record: ошибки [COLLISION], статус NOT_ACHIEVED, PRELIMINARY
+[OK]   A6 stop-zone/no_position_record: у каждой ошибки есть тип, время и причина
+[OK]   A6 stop-zone/no_position_record: обратный порядок поступления групп даёт тот же result.json
+[OK]   A6 intersection/green_ok: ошибки [], статус ACHIEVED, FINAL
+[OK]   A6 intersection/green_ok: у каждой ошибки есть тип, время и причина
+[OK]   A6 intersection/green_ok: обратный порядок поступления групп даёт тот же result.json
+[OK]   A6 intersection/red_signal: ошибки [STOP_LINE_PROHIBITED], статус NOT_ACHIEVED, FINAL
+[OK]   A6 intersection/red_signal: у каждой ошибки есть тип, время и причина
+[OK]   A6 intersection/red_signal: обратный порядок поступления групп даёт тот же result.json
+[OK]   A6 intersection/yellow_signal: ошибки [STOP_LINE_PROHIBITED], статус NOT_ACHIEVED, FINAL
+[OK]   A6 intersection/yellow_signal: у каждой ошибки есть тип, время и причина
+[OK]   A6 intersection/yellow_signal: обратный порядок поступления групп даёт тот же result.json
+[OK]   A6 intersection/one_continuous_speeding: ошибки [SPEED_LIMIT_EXCEEDED], статус NOT_ACHIEVED, FINAL
+[OK]   A6 intersection/one_continuous_speeding: у каждой ошибки есть тип, время и причина
+[OK]   A6 intersection/one_continuous_speeding: обратный порядок поступления групп даёт тот же result.json
+[OK]   A6 intersection/two_speeding_episodes: ошибки [SPEED_LIMIT_EXCEEDED,SPEED_LIMIT_EXCEEDED], статус NOT_ACHIEVED, FINAL
+[OK]   A6 intersection/two_speeding_episodes: у каждой ошибки есть тип, время и причина
+[OK]   A6 intersection/two_speeding_episodes: обратный порядок поступления групп даёт тот же result.json
+[OK]   A6 intersection/speed_at_limit_plus_tolerance: ошибки [], статус ACHIEVED, FINAL
+[OK]   A6 intersection/speed_at_limit_plus_tolerance: у каждой ошибки есть тип, время и причина
+[OK]   A6 intersection/speed_at_limit_plus_tolerance: обратный порядок поступления групп даёт тот же result.json
+[OK]   A6 intersection/obstacle_contact: ошибки [COLLISION], статус NOT_ACHIEVED, FINAL
+[OK]   A6 intersection/obstacle_contact: у каждой ошибки есть тип, время и причина
+[OK]   A6 intersection/obstacle_contact: обратный порядок поступления групп даёт тот же result.json
+[OK]   A6 intersection/did_not_reach_end_zone: ошибки [TARGET_ZONE_MISSED], статус NOT_ACHIEVED, FINAL
+[OK]   A6 intersection/did_not_reach_end_zone: у каждой ошибки есть тип, время и причина
+[OK]   A6 intersection/did_not_reach_end_zone: обратный порядок поступления групп даёт тот же result.json
+[OK]   A6 intersection/left_area: ошибки [LEFT_AREA], статус NOT_ACHIEVED, FINAL
+[OK]   A6 intersection/left_area: у каждой ошибки есть тип, время и причина
+[OK]   A6 intersection/left_area: обратный порядок поступления групп даёт тот же result.json
+[OK]   A6 reverse-parking/parked_ok: ошибки [], статус ACHIEVED, FINAL
+[OK]   A6 reverse-parking/parked_ok: у каждой ошибки есть тип, время и причина
+[OK]   A6 reverse-parking/parked_ok: обратный порядок поступления групп даёт тот же result.json
+[OK]   A6 reverse-parking/heading_12_degrees: ошибки [WRONG_ORIENTATION], статус NOT_ACHIEVED, FINAL
+[OK]   A6 reverse-parking/heading_12_degrees: у каждой ошибки есть тип, время и причина
+[OK]   A6 reverse-parking/heading_12_degrees: обратный порядок поступления групп даёт тот же result.json
+[OK]   A6 reverse-parking/heading_at_tolerance: ошибки [], статус ACHIEVED, FINAL
+[OK]   A6 reverse-parking/heading_at_tolerance: у каждой ошибки есть тип, время и причина
+[OK]   A6 reverse-parking/heading_at_tolerance: обратный порядок поступления групп даёт тот же result.json
+[OK]   A6 reverse-parking/forward_entry: ошибки [WRONG_ORIENTATION,WRONG_ENTRY_DIRECTION], статус NOT_ACHIEVED, FINAL
+[OK]   A6 reverse-parking/forward_entry: у каждой ошибки есть тип, время и причина
+[OK]   A6 reverse-parking/forward_entry: обратный порядок поступления групп даёт тот же result.json
+[OK]   A6 reverse-parking/border_contact: ошибки [BORDER_CONTACT], статус NOT_ACHIEVED, FINAL
+[OK]   A6 reverse-parking/border_contact: у каждой ошибки есть тип, время и причина
+[OK]   A6 reverse-parking/border_contact: обратный порядок поступления групп даёт тот же result.json
+[OK]   A6 reverse-parking/neighbour_car_contact: ошибки [COLLISION], статус NOT_ACHIEVED, FINAL
+[OK]   A6 reverse-parking/neighbour_car_contact: у каждой ошибки есть тип, время и причина
+[OK]   A6 reverse-parking/neighbour_car_contact: обратный порядок поступления групп даёт тот же result.json
+[OK]   A6 reverse-parking/not_stopped: ошибки [NOT_STOPPED], статус NOT_ACHIEVED, FINAL
+[OK]   A6 reverse-parking/not_stopped: у каждой ошибки есть тип, время и причина
+[OK]   A6 reverse-parking/not_stopped: обратный порядок поступления групп даёт тот же result.json
+[OK]   A6 reverse-parking/stopped_outside_place: ошибки [TARGET_ZONE_MISSED], статус NOT_ACHIEVED, FINAL
+[OK]   A6 reverse-parking/stopped_outside_place: у каждой ошибки есть тип, время и причина
+[OK]   A6 reverse-parking/stopped_outside_place: обратный порядок поступления групп даёт тот же result.json
+[OK]   A6 reverse-parking/reentered_zone_changes_entry_gear: ошибки [WRONG_ENTRY_DIRECTION], статус NOT_ACHIEVED, FINAL
+[OK]   A6 reverse-parking/reentered_zone_changes_entry_gear: у каждой ошибки есть тип, время и причина
+[OK]   A6 reverse-parking/reentered_zone_changes_entry_gear: обратный порядок поступления групп даёт тот же result.json
+[OK]   A6 причина красного сигнала: «стоп-линия пересечена при сигнале RED»
+--- A4. Приём сообщений и запись в журнал ---
+[OK]   A4 новая группа: 200 ACCEPTED, 2 события в журнале
+[OK]   A4 та же группа повторно: 200 DUPLICATE, журнал не изменился
+[OK]   A4 неизвестная попытка: 404
+[OK]   A4 неверное число событий в группе: 400, запись не создана
+[OK]   A4 недопустимый тип события: 400
+[OK]   A4 batch_number = 0: 400
+[OK]   A4 недопустимое значение контекста (gear): 400
+[OK]   A4 до завершения оценки нет: result.json отсутствует
+[OK]   A4 FINISH: попытка переведена в FINISHED, выполнена оценка (результат окончательный)
+[OK]   A4 повторный FINISH: DUPLICATE, результат не изменился
+[OK]   A4 FINISHED без результата (сбой оценки): повторный FINISH оценивает заново, результат тот же
+[OK]   A4 FINISH с declared_batch_count = −5 или выше предела: 400
+[OK]   A4 FINISH с отрицательной длительностью или неизвестной причиной: 400
+[OK]   A4 после отклонённых FINISH попытка не завершена, результата нет
+[OK]   A4 event_no выше предела: 400, запись не создана
+[OK]   A4 после отклонений допустимый FINISH принимается и даёт результат
+[OK]   A4 FINISH при недостающей группе 2: результат PRELIMINARY, missing_batches = [2]
+[OK]   A4 поздняя группа после FINISH: автоматическая повторная оценка, результат FINAL с ошибкой COLLISION
+--- A5 + A6. Неполный журнал: средняя группа потеряна ---
+[OK]   A5+A6 результат PRELIMINARY, missing_batches = [2]
+[OK]   A5+A6 ошибка из поздней группы (COLLISION) присутствует
+[OK]   A5+A6 конечное состояние проверено по настоящей последней записи (зона достигнута, TARGET_ZONE_MISSED нет)
+[OK]   A5+A6 статус NOT_ACHIEVED при предварительном результате
+[OK]   A5+A6 ссылка на событие-основание: source_event_no = 3
+--- A7. Сравнение попыток при совпадении версий ---
+[OK]   A7 первая попытка: «сравнивать не с чем»
+[OK]   A7 две попытки с одинаковыми версиями: сравнение допустимо, разность COLLISION = −1, длительность −1000 мс
+[OK]   A7 сравнение: статусы A и B (NOT_ACHIEVED → ACHIEVED)
+[OK]   A7 изменена версия сценария: версии различаются, показаны номера и change_note
+[OK]   A7 изменены версии правил: версии различаются, показан change_note правил
+[OK]   A7 пользователь выбрал две попытки с разными версиями: сравнение отклонено
+[OK]   A7 пользователь выбрал две попытки с одинаковыми версиями: сравнение допустимо
+[OK]   A7 предварительный результат у выбранной попытки: сравнение не выполняется, показаны недостающие группы
+[OK]   A7 попытки другого обучающегося не используются: для L-002 это первая попытка
+--- Доступность истории после перезапуска сервера ---
+[OK]   История попыток читается из каталога хранилища: найдено попыток 1
+[OK]   Сохранённый результат открывается после перезапуска без изменений
+[OK]   Повторное завершение после перезапуска не создаёт записей (DUPLICATE)
+--- HTTP. Разделение ошибок запроса (400) и сервера (500) ---
+[OK]   HTTP тело не является JSON: 400
+[OK]   HTTP тело — массив вместо объекта: 400
+[OK]   HTTP learner_id не строка: 400
+[OK]   HTTP группа с batch_number = 0: 400
+[OK]   HTTP корректная группа при сбое записи в SQLite: 500, а не 400
+[OK]   HTTP после ответа 500 журнал не изменён
+[OK]   HTTP повтор той же группы после восстановления данных: 200, группа записана
+
+Серверные проверки: выполнено 144, ошибок 0

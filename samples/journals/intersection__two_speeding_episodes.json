@@ -55,6 +55,14 @@
     },
     {
       "event_no": 5,
+      "t_ms": 3100,
+      "type": "STOP_LINE_CROSSED",
+      "context": {
+        "signal": "GREEN"
+      }
+    },
+    {
+      "event_no": 6,
       "t_ms": 4000,
       "type": "POSITION_SAMPLE",
       "context": {
@@ -66,7 +74,7 @@
       }
     },
     {
-      "event_no": 6,
+      "event_no": 7,
       "t_ms": 9000,
       "type": "POSITION_SAMPLE",
       "context": {

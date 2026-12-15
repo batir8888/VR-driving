@@ -49,7 +49,7 @@ namespace Simulator.Client.Demo
                 new Key(6000, 0, 30, 0, 0, "FORWARD"), "TARGET_ZONE_MISSED"));
             Case cones = Make("stop-zone", "stop_with_cone_contacts", new Key(0, 0, 0, 0, 0, "FORWARD"), new Key(3000, 0, 20, 0, 8, "FORWARD"),
                 new Key(6000, 0, 38, 0, 6, "FORWARD"), new Key(8500, 0, 43, 0, 0, "FORWARD"), "COLLISION", "COLLISION");
-            cones.Touches.Add(new Touch(3000, 4200, "cone-1", "OBSTACLE"));   // один продолжительный контакт: 12 кадров
+            cones.Touches.Add(new Touch(3000, 4200, "cone-1", "OBSTACLE"));   // 13 кадров, включая оба конца интервала
             cones.Touches.Add(new Touch(5800, 6000, "cone-2", "OBSTACLE"));
             list.Add(cones);
             list.Add(Make("stop-zone", "stop_left_area", new Key(0, 0, 0, 0, 0, "FORWARD"), new Key(2000, 0, 12, 0, 6, "FORWARD"),

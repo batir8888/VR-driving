@@ -1,0 +1,40 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Cockpit.uss" />
+    <ui:VisualElement class="display">
+        <ui:Label name="title" class="heading" />
+        <ui:VisualElement name="courses" class="page">
+            <ui:Label name="course0" class="choice" />
+            <ui:Label name="course1" class="choice" />
+            <ui:Label name="course2" class="choice" />
+            <ui:Label name="brief" class="brief" />
+        </ui:VisualElement>
+        <ui:VisualElement name="drive" class="page">
+            <ui:VisualElement class="readout">
+                <ui:Label name="speedValue" class="speed" text="0" />
+                <ui:Label class="unit" text="км/ч" />
+                <ui:Label name="gear" class="gear" text="D" />
+            </ui:VisualElement>
+            <ui:Label name="status" class="status" />
+            <ui:VisualElement class="pedals">
+                <ui:VisualElement class="pedal"><ui:Label text="Газ" /><ui:VisualElement class="track"><ui:VisualElement name="gas" class="fill gas" /></ui:VisualElement></ui:VisualElement>
+                <ui:VisualElement class="pedal"><ui:Label text="Тормоз" /><ui:VisualElement class="track"><ui:VisualElement name="brake" class="fill brake" /></ui:VisualElement></ui:VisualElement>
+                <ui:VisualElement class="pedal"><ui:Label text="Сцепление" /><ui:VisualElement class="track"><ui:VisualElement name="clutch" class="fill clutch" /></ui:VisualElement></ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="help" class="page">
+            <ui:Label text="Руль — удерживайте боковой захват у обода" />
+            <ui:Label text="Курки — газ справа, тормоз слева" />
+            <ui:Label text="Левый стик вниз — выжать сцепление" />
+            <ui:Label text="A справа — смена D/R с выжатым сцеплением" />
+            <ui:Label text="B справа — завершить, удерживать — повторить" />
+            <ui:Label text="Верхняя кнопка слева — центровка посадки" />
+            <ui:Label name="seat" />
+            <ui:Label text="Нажатие правого стика — к выбору упражнения" />
+        </ui:VisualElement>
+        <ui:VisualElement name="result" class="page">
+            <ui:Label name="resultCourse" class="context" />
+            <ui:Label name="reason" class="reason" />
+        </ui:VisualElement>
+        <ui:Label name="footer" class="footer" />
+    </ui:VisualElement>
+</ui:UXML>

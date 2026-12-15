@@ -56,6 +56,7 @@ namespace Simulator.Client
                 st.PrevSide[o.ObjectId] = side;
                 if (had && prev < 0 && side >= 0 && withinSpan)             // блок 9: передний край перешёл линию по ходу?
                 {
+                    st.HasCrossedStopLine = true;
                     Add(st, new EventRecord { TMs = f.TMs, Type = "STOP_LINE_CROSSED", Signal = f.Signal });   // блок 10
                 }
             }

@@ -1,3 +1,10 @@
 * text=auto eol=lf
 *.ps1 text eol=crlf
 *.png binary
+*.sqlite binary
+*.fbx binary
+*.ttf binary
+*.jpg binary
+*.tif binary
+*.wav binary
+*.cmd text eol=crlf

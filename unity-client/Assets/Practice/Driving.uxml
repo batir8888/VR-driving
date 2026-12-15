@@ -1,0 +1,32 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Driving.uss" />
+    <ui:VisualElement name="overlay" class="overlay" picking-mode="Ignore">
+        <ui:VisualElement name="panel" class="panel">
+            <ui:Label name="eyebrow" class="eyebrow" />
+            <ui:Label name="heading" class="heading" />
+            <ui:Label name="course" class="course" />
+            <ui:VisualElement name="options" class="options">
+                <ui:Button name="row0" class="option" focusable="false" />
+                <ui:Button name="row1" class="option" focusable="false" />
+                <ui:Button name="row2" class="option" focusable="false" />
+            </ui:VisualElement>
+            <ui:Label name="caption" class="caption" />
+            <ui:Label name="description" class="description" />
+            <ui:VisualElement class="actions">
+                <ui:Button name="accept" class="accept" focusable="false" />
+                <ui:Button name="alternate" class="alternate" focusable="false" />
+            </ui:VisualElement>
+            <ui:Label name="navigation" class="navigation" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
+        <ui:VisualElement class="top" picking-mode="Ignore">
+            <ui:VisualElement class="brief card" picking-mode="Ignore">
+                <ui:Label name="title" class="title" />
+                <ui:Label name="instruction" class="sub" />
+            </ui:VisualElement>
+            <ui:Label name="speed" class="speed card" />
+        </ui:VisualElement>
+        <ui:Label name="help" class="help card" />
+    </ui:VisualElement>
+</ui:UXML>

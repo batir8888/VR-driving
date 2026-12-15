@@ -1,0 +1,38 @@
+200 {
+  "code": 200,
+  "comparable": true,
+  "attempt_a": "a-0014",
+  "attempt_b": "a-0015",
+  "duration_diff_ms": 2500,
+  "status_a": "NOT_ACHIEVED",
+  "status_b": "NOT_ACHIEVED",
+  "violations_diff": {
+    "COLLISION": 2,
+    "TARGET_ZONE_MISSED": -1
+  },
+  "violations_a": [
+    {
+      "violation_no": 1,
+      "type": "TARGET_ZONE_MISSED",
+      "t_ms": 6000,
+      "reason": "автомобиль вне целевой области",
+      "source_event_no": null
+    }
+  ],
+  "violations_b": [
+    {
+      "violation_no": 1,
+      "type": "COLLISION",
+      "t_ms": 3000,
+      "reason": "контакт с препятствием на скорости 8.0 м/с: объект cone-1",
+      "source_event_no": 17
+    },
+    {
+      "violation_no": 2,
+      "type": "COLLISION",
+      "t_ms": 5800,
+      "reason": "контакт с препятствием на скорости 6.1 м/с: объект cone-2",
+      "source_event_no": 32
+    }
+  ]
+}

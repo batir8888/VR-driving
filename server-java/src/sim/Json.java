@@ -10,7 +10,6 @@ import java.util.Map;
  * Минимальная работа с JSON без внешних библиотек.
  * Объекты — LinkedHashMap (порядок ключей сохраняется), массивы — ArrayList,
  * числа — Long (целые) или Double, остальное — String, Boolean, null.
- * Spring Boot с Jackson заменит этот класс на следующем этапе практики.
  */
 public final class Json {
     private Json() {}
@@ -20,7 +19,12 @@ public final class Json {
     public static Object parse(String text) {
         int[] pos = {0};
         skipSpace(text, pos);
-        Object value = readValue(text, pos);
+        Object value;
+        try {
+            value = readValue(text, pos, 0);
+        } catch (IndexOutOfBoundsException ex) {
+            throw new IllegalArgumentException("Незавершённое значение JSON", ex);
+        }
         skipSpace(text, pos);
         if (pos[0] != text.length()) {
             throw new IllegalArgumentException("Лишние символы после JSON в позиции " + pos[0]);
@@ -34,14 +38,15 @@ public final class Json {
         }
     }
 
-    private static Object readValue(String s, int[] p) {
+    private static Object readValue(String s, int[] p, int depth) {
+        if (depth > 64) throw new IllegalArgumentException("Слишком глубокая вложенность JSON");
         if (p[0] >= s.length()) {
             throw new IllegalArgumentException("Неожиданный конец JSON");
         }
         char c = s.charAt(p[0]);
         switch (c) {
-            case '{': return readObject(s, p);
-            case '[': return readArray(s, p);
+            case '{': return readObject(s, p, depth + 1);
+            case '[': return readArray(s, p, depth + 1);
             case '"': return readString(s, p);
             case 't': expect(s, p, "true"); return Boolean.TRUE;
             case 'f': expect(s, p, "false"); return Boolean.FALSE;
@@ -57,7 +62,7 @@ public final class Json {
         p[0] += word.length();
     }
 
-    private static Map<String, Object> readObject(String s, int[] p) {
+    private static Map<String, Object> readObject(String s, int[] p, int depth) {
         Map<String, Object> map = new LinkedHashMap<>();
         p[0]++;
         skipSpace(s, p);
@@ -74,7 +79,8 @@ public final class Json {
             }
             p[0]++;
             skipSpace(s, p);
-            map.put(key, readValue(s, p));
+            if (map.containsKey(key)) throw new IllegalArgumentException("Повтор ключа " + key);
+            map.put(key, readValue(s, p, depth));
             skipSpace(s, p);
             char c = s.charAt(p[0]++);
             if (c == '}') {
@@ -86,7 +92,7 @@ public final class Json {
         }
     }
 
-    private static List<Object> readArray(String s, int[] p) {
+    private static List<Object> readArray(String s, int[] p, int depth) {
         List<Object> list = new ArrayList<>();
         p[0]++;
         skipSpace(s, p);
@@ -96,7 +102,7 @@ public final class Json {
         }
         while (true) {
             skipSpace(s, p);
-            list.add(readValue(s, p));
+            list.add(readValue(s, p, depth));
             skipSpace(s, p);
             char c = s.charAt(p[0]++);
             if (c == ']') {
@@ -120,6 +126,7 @@ public final class Json {
                 return sb.toString();
             }
             if (c != '\\') {
+                if (c < 32) throw new IllegalArgumentException("Недопустимый символ в строке");
                 sb.append(c);
                 continue;
             }
@@ -134,7 +141,8 @@ public final class Json {
                     sb.append((char) Integer.parseInt(s.substring(p[0], p[0] + 4), 16));
                     p[0] += 4;
                     break;
-                default: sb.append(e);
+                case '/': case '"': case '\\': sb.append(e); break;
+                default: throw new IllegalArgumentException("Недопустимая escape-последовательность");
             }
         }
     }
@@ -152,10 +160,13 @@ public final class Json {
             p[0]++;
         }
         String num = s.substring(start, p[0]);
-        if (num.isEmpty()) {
+        if (!num.matches("-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?")) {
             throw new IllegalArgumentException("Ожидалось значение в позиции " + start);
         }
-        return real ? (Object) Double.valueOf(num) : (Object) Long.valueOf(num);
+        if (!real) return Long.valueOf(num);
+        double value = Double.parseDouble(num);
+        if (!Double.isFinite(value)) throw new IllegalArgumentException("Слишком большое число");
+        return value;
     }
 
     // ---------------------------------------------------------------- запись

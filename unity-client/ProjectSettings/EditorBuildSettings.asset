@@ -4,5 +4,10 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
-  m_configObjects: {}
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Practice/StopZone.unity
+    guid: b8b3a7aef9a38074bb2f169453d47fc4
+  m_configObjects:
+    com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 1af4d3cfc0fe77e4b92064078ec8a42f, type: 2}
+    com.unity.xr.openxr.settings4: {fileID: 11400000, guid: c203cdbf91d0ccc47aa5c4e40503e404, type: 2}

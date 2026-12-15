@@ -2,7 +2,6 @@ package checks;
 
 import sim.Compare;
 import sim.Completeness;
-import sim.Evaluate;
 import sim.HttpApi;
 import sim.Json;
 import sim.Prepare;
@@ -17,14 +16,13 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
 /**
- * Проверки серверных алгоритмов A1, A4, A5, A6 (с A6.1), A7 на подготовленных данных, без VR-сцены и HTTP.
+ * Проверки серверных алгоритмов A1, A4, A5, A6 (с A6.1), A7 на подготовленных данных, включая обмен по HTTP.
  * Ожидаемые результаты заданы в самих случаях (по определению случая), а не получены из прежнего запуска.
  * Таблица планируемых случаев — UP-004, таблица 4.13. Запуск: см. code/README.md.
  */
@@ -32,14 +30,14 @@ public final class ServerChecks {
     private static int total = 0;
     private static int failed = 0;
     private static int clock = 0;
-    private static final Path OUT = Paths.get("out", "checks");
-    private static final Path SAMPLES = Paths.get("samples", "journals");
+    private static final Path OUT = Paths.get(System.getProperty("practice.checks", "out/checks-" + System.currentTimeMillis()));
+    private static final Path SAMPLES = OUT.resolve("journals");
 
     private ServerChecks() {}
 
     public static void main(String[] args) throws IOException {
         Path data = Paths.get("data");
-        deleteTree(OUT);
+        if (Files.exists(OUT)) throw new IOException("Для проверки нужен новый каталог " + OUT);
         Path dataMain = copyData(data, OUT.resolve("data-main"));
         Path dataV = copyData(data, OUT.resolve("data-variants"));
         addVariants(dataV, false);
@@ -154,7 +152,7 @@ public final class ServerChecks {
             boolean statusOk = c.expected.length == 0
                 ? "ACHIEVED".equals(result.get("status")) : "NOT_ACHIEVED".equals(result.get("status"));
             check("A6 " + c.exercise + "/" + c.name + ": ошибки [" + want + "], статус " + result.get("status") + ", " + result.get("finality"),
-                got.equals(want) && statusOk && "FINAL".equals(result.get("finality")), "получено [" + got + "]");
+                got.equals(want) && statusOk && (c.name.equals("no_position_record") ? "PRELIMINARY" : "FINAL").equals(result.get("finality")), "получено [" + got + "]");
             // reason и время у каждой ошибки
             boolean explained = true;
             for (Object o : Json.list(result.get("violations"))) {
@@ -214,7 +212,7 @@ public final class ServerChecks {
         }, 4000, "NOT_STOPPED", "TARGET_ZONE_MISSED", "ATTEMPT_ABORTED"));
         list.add(stop("no_position_record", "COMPLETED", c -> {
             contact(c, 1000, "cone-1", "OBSTACLE", 1.0);
-        }, 5000, "COLLISION", "TARGET_ZONE_MISSED"));
+        }, 5000, "COLLISION"));
         // ---- перекрёсток (intersection): конечная зона z 60..70, x ±3
         list.add(inter("green_ok", "COMPLETED", c -> {
             pos(c, 0, 0, 0, 0, 0, "FORWARD"); pos(c, 3000, 0, 20, 0, 8.0, "FORWARD");
@@ -230,27 +228,27 @@ public final class ServerChecks {
         list.add(inter("one_continuous_speeding", "COMPLETED", c -> {
             pos(c, 0, 0, 0, 0, 0, "FORWARD");
             for (int i = 1; i <= 5; i++) { pos(c, 1000 * i, 0, 10 * i, 0, 9.5, "FORWARD"); }   // 5 записей подряд выше предела
-            pos(c, 9000, 0, 65, 0, 5.0, "FORWARD");
+            stopLine(c, 5300, "GREEN"); pos(c, 9000, 0, 65, 0, 5.0, "FORWARD");
         }, 9000, "SPEED_LIMIT_EXCEEDED"));
         list.add(inter("two_speeding_episodes", "COMPLETED", c -> {
             pos(c, 0, 0, 0, 0, 0, "FORWARD");
             pos(c, 1000, 0, 10, 0, 9.5, "FORWARD"); pos(c, 2000, 0, 20, 0, 9.5, "FORWARD");
             pos(c, 3000, 0, 28, 0, 8.0, "FORWARD");
-            pos(c, 4000, 0, 40, 0, 9.0, "FORWARD");
+            stopLine(c, 3100, "GREEN"); pos(c, 4000, 0, 40, 0, 9.0, "FORWARD");
             pos(c, 9000, 0, 65, 0, 5.0, "FORWARD");
         }, 9000, "SPEED_LIMIT_EXCEEDED", "SPEED_LIMIT_EXCEEDED"));
         list.add(inter("speed_at_limit_plus_tolerance", "COMPLETED", c -> {
-            pos(c, 0, 0, 0, 0, 0, "FORWARD"); pos(c, 2000, 0, 20, 0, 8.8, "FORWARD"); pos(c, 9000, 0, 65, 0, 5.0, "FORWARD");   // 8.3 + 0.5 — не превышение
+            pos(c, 0, 0, 0, 0, 0, "FORWARD"); pos(c, 2000, 0, 20, 0, 8.8, "FORWARD"); stopLine(c, 3500, "GREEN"); pos(c, 9000, 0, 65, 0, 5.0, "FORWARD");   // 8.3 + 0.5 — не превышение
         }, 9000));
         list.add(inter("obstacle_contact", "COMPLETED", c -> {
-            pos(c, 0, 0, 0, 0, 0, "FORWARD"); contact(c, 5000, "obstacle-1", "OBSTACLE", 6.0);
+            pos(c, 0, 0, 0, 0, 0, "FORWARD"); stopLine(c, 3500, "GREEN"); contact(c, 5000, "obstacle-1", "OBSTACLE", 6.0);
             pos(c, 9000, 0, 65, 0, 5.0, "FORWARD");
         }, 9000, "COLLISION"));
         list.add(inter("did_not_reach_end_zone", "COMPLETED", c -> {
             pos(c, 0, 0, 0, 0, 0, "FORWARD"); pos(c, 9000, 0, 50, 0, 5.0, "FORWARD");
         }, 9000, "TARGET_ZONE_MISSED"));
         list.add(inter("left_area", "COMPLETED", c -> {
-            pos(c, 0, 0, 0, 0, 0, "FORWARD"); boundary(c, 3000, "EXIT"); pos(c, 9000, 0, 65, 0, 5.0, "FORWARD");
+            pos(c, 0, 0, 0, 0, 0, "FORWARD"); boundary(c, 3000, "EXIT"); stopLine(c, 6500, "GREEN"); pos(c, 9000, 0, 65, 0, 5.0, "FORWARD");
         }, 9000, "LEFT_AREA"));
         // ---- парковка задним ходом (reverse-parking): место z -10.5..-4.5, x ±1.5, ориентация 0°±10°
         list.add(park("parked_ok", "COMPLETED", c -> {
@@ -319,7 +317,7 @@ public final class ServerChecks {
         check("A4 недопустимое значение контекста (gear): 400", Json.integer(Receive.receive(data, store, id, badCtx).get("code")) == 400L, "");
 
         check("A4 до завершения оценки нет: result.json отсутствует", !Files.exists(Storage.attemptDir(store, id).resolve("result.json")), "");
-        Map<String, Object> fin = finishMsg(1, 6000, "COMPLETED");
+        Map<String, Object> fin = finishMsg(1, 200, "COMPLETED");
         Map<String, Object> rf = Receive.receive(data, store, id, fin);
         check("A4 FINISH: попытка переведена в FINISHED, выполнена оценка (результат окончательный)",
             "FINISHED".equals(attemptField(store, id, "state")) && rf.get("result") != null
@@ -330,11 +328,7 @@ public final class ServerChecks {
             rf2.get("status").equals("DUPLICATE") && resBefore.equals(fileText(store, id, "result.json")), "");
 
         // сбой оценки после записи FINISHED: повторный FINISH выполняет оценку заново
-        try {
-            Files.delete(Storage.attemptDir(store, id).resolve("result.json"));
-        } catch (java.io.IOException ex) {
-            throw new RuntimeException(ex);
-        }
+        sql(store,"DELETE FROM result WHERE attempt_id='a-0001'");
         Map<String, Object> rf3 = Receive.receive(data, store, id, fin);
         check("A4 FINISHED без результата (сбой оценки): повторный FINISH оценивает заново, результат тот же",
             rf3.get("status").equals("ACCEPTED") && resBefore.equals(fileText(store, id, "result.json")), String.valueOf(rf3.get("status")));
@@ -474,7 +468,6 @@ public final class ServerChecks {
         String before = fileText(store, id, "result.json");
         // «перезапуск»: все данные читаются заново только с диска, состояния в памяти нет
         Path copy = OUT.resolve("restart-copy");
-        deleteTree(copy);
         copyTree(store, copy);
         check("История попыток читается из каталога хранилища: найдено попыток 1",
             Storage.attemptIds(copy).size() == 1, "");
@@ -607,15 +600,13 @@ public final class ServerChecks {
             check("HTTP группа с batch_number = 0: 400", post(messages,
                 Json.write(Json.obj("kind", "BATCH", "batch_number", 0L, "event_count", 0L, "events", new ArrayList<Object>()))) == 400, "");
 
-            Path attemptFile = Storage.attemptDir(store, id).resolve("attempt.json");
-            byte[] saved = Files.readAllBytes(attemptFile);
-            Files.write(attemptFile, "{повреждено".getBytes(StandardCharsets.UTF_8));
+            sql(store,"CREATE TRIGGER broken BEFORE INSERT ON event BEGIN SELECT RAISE(ABORT,'write failure'); END");
             System.setErr(new java.io.PrintStream(java.io.OutputStream.nullOutputStream()));   // ожидаемая трассировка сбоя
             int broken = post(messages, batch);
             System.setErr(err);
-            check("HTTP корректная группа при повреждённом attempt.json: 500, а не 400", broken == 500, "код " + broken);
+            check("HTTP корректная группа при сбое записи в SQLite: 500, а не 400", broken == 500, "код " + broken);
             check("HTTP после ответа 500 журнал не изменён", !Files.exists(Storage.attemptDir(store, id).resolve("log.json")), "");
-            Files.write(attemptFile, saved);
+            sql(store,"DROP TRIGGER broken");
             int again = post(messages, batch);
             check("HTTP повтор той же группы после восстановления данных: 200, группа записана",
                 again == 200 && Files.exists(Storage.attemptDir(store, id).resolve("log.json")), "код " + again);
@@ -623,6 +614,14 @@ public final class ServerChecks {
             System.setErr(err);
             server.stop(0);
         }
+    }
+
+    private static void sql(Path store, String sql) {
+        try (var db = java.sql.DriverManager.getConnection("jdbc:sqlite:" + store.resolve("practice.sqlite").toAbsolutePath());
+             var st = db.createStatement()) {
+            st.execute("PRAGMA foreign_keys=ON");
+            st.execute(sql);
+        } catch (java.sql.SQLException e) { throw new IllegalStateException(e); }
     }
 
     private static int post(String url, String body) throws IOException {
@@ -649,7 +648,7 @@ public final class ServerChecks {
     }
 
     private static String now() {
-        return String.format(java.util.Locale.ROOT, "2026-11-02T10:00:%02d", ++clock);
+        return java.time.Instant.parse("2026-11-02T10:00:00Z").plusSeconds(++clock).toString();
     }
 
     private static String str(Object o) {
@@ -658,7 +657,6 @@ public final class ServerChecks {
 
     private static Path fresh(String name) {
         Path p = OUT.resolve("store-" + name);
-        deleteTree(p);
         return p;
     }
 
@@ -748,14 +746,4 @@ public final class ServerChecks {
         }
     }
 
-    private static void deleteTree(Path p) {
-        if (!Files.exists(p)) {
-            return;
-        }
-        try (Stream<Path> s = Files.walk(p)) {
-            s.sorted(Comparator.reverseOrder()).forEach(x -> x.toFile().delete());
-        } catch (IOException e) {
-            throw new IllegalStateException(e);
-        }
-    }
 }

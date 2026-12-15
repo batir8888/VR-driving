@@ -3,7 +3,7 @@
   "exercise_id": "stop-zone",
   "finish_reason": "COMPLETED",
   "duration_ms": 5000,
-  "expected_violations": ["COLLISION", "TARGET_ZONE_MISSED"],
+  "expected_violations": ["COLLISION"],
   "events": [
     {
       "event_no": 1,

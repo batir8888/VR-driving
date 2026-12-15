@@ -1,0 +1,63 @@
+.display {
+    flex-grow: 1;
+    padding: 14px 24px;
+    background-color: rgb(15, 29, 33);
+    color: rgb(242, 247, 244);
+    font-size: 30px;
+}
+.display Label { margin: 0; padding: 0; }
+.display .heading {
+    font-size: 36px;
+    -unity-font-style: bold;
+    border-bottom-width: 2px;
+    border-bottom-color: rgb(71, 103, 105);
+    padding-bottom: 8px;
+}
+.page { flex-grow: 1; justify-content: center; }
+.display .choice {
+    font-size: 27px;
+    height: 45px;
+    -unity-text-align: middle-left;
+    padding-left: 12px;
+    border-left-width: 6px;
+    border-left-color: transparent;
+}
+.display .selected {
+    -unity-font-style: bold;
+    background-color: rgb(36, 78, 77);
+    border-left-color: rgb(111, 238, 196);
+}
+.display .brief, .display .context {
+    white-space: normal;
+    margin-top: 10px;
+    color: rgb(204, 224, 221);
+    font-size: 25px;
+}
+.display .reason { white-space: normal; font-size: 28px; margin-top: 10px; }
+.display .footer {
+    font-size: 23px;
+    color: rgb(162, 233, 213);
+    white-space: normal;
+    padding-top: 9px;
+    border-top-width: 2px;
+    border-top-color: rgb(71, 103, 105);
+}
+#help { justify-content: space-evenly; font-size: 28px; }
+.readout, .pedals { flex-direction: row; align-items: center; }
+.display .speed { font-size: 103px; -unity-font-style: bold; }
+.display .unit { font-size: 42px; margin-left: 12px; flex-grow: 1; }
+.display .gear {
+    color: rgb(127, 237, 195);
+    font-size: 68px;
+    -unity-font-style: bold;
+    padding: 0 18px;
+    background-color: rgb(34, 65, 65);
+}
+.display .status { font-size: 34px; white-space: normal; }
+.pedals { margin-top: 16px; }
+.pedal { flex-grow: 1; flex-basis: 0; margin-right: 12px; font-size: 31px; }
+.track { height: 17px; margin-top: 4px; background-color: rgb(52, 74, 79); }
+.fill { height: 100%; width: 0; }
+.gas { background-color: rgb(99, 225, 174); }
+.brake { background-color: rgb(255, 149, 106); }
+.clutch { background-color: rgb(119, 189, 252); }

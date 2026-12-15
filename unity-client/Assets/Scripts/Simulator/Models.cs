@@ -115,6 +115,7 @@ namespace Simulator.Client
         public bool PrevInside = true;
         public HashSet<string> PrevContacts = new HashSet<string>();
         public Dictionary<string, double> PrevSide = new Dictionary<string, double>();
+        public bool HasCrossedStopLine;
         public List<EventRecord> Buffer = new List<EventRecord>();
         public long BatchOpenedAtT = -1;
         public long NextEventNo = 1;

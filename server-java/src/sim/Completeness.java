@@ -44,13 +44,14 @@ public final class Completeness {
         for (Object o : events) {
             m = (int) Math.max(m, Json.integer(Json.map(o).get("event_no")));
         }
-        Map<String, Object>[] slot = (Map<String, Object>[]) new Map[m + 1];
+        Map<String, Object>[] slot = (Map<String, Object>[]) new Map<?,?>[m + 1];
 
         // блоки 4–7: цикл по группам журнала
         for (Object o : Json.list(log.get("batches"))) {
             Map<String, Object> b = Json.map(o);
             long number = Json.integer(b.get("batch_number"));
             if (number >= 1 && number <= n) {                 // блок 5
+                if (expected[(int) number] != null) ok = false;
                 expected[(int) number] = Json.integer(b.get("event_count"));   // блок 6
             } else {
                 ok = false;                                   // блок 7
@@ -80,6 +81,12 @@ public final class Completeness {
         }
 
         // блок 15: complete := ok, missing_batches пуст и K = M
+        for (int i = 2; i < slot.length; i++) {
+            if (slot[i-1] != null && slot[i] != null
+                    && (Json.integer(slot[i-1].get("t_ms")) > Json.integer(slot[i].get("t_ms"))
+                        || Json.integer(slot[i-1].get("batch_number")) > Json.integer(slot[i].get("batch_number"))))
+                ok = false;
+        }
         r.complete = ok && r.missingBatches.isEmpty() && k == m;
         r.slot = slot;
         r.eventCount = k;
